@@ -126,7 +126,9 @@ const __ct2css=(...cts)=>{
 const __u2css=(base,...urls)=>{
     return urls.map(u=>{
         const c=new CSSStyleSheet({baseURL:base});
-        fetch(new URL(u,base)).then(r=>r.text()).then(t=>c.replace(t));
+        fetch(new URL(u,base),{headers:{Accept:'text/css'}})
+        .then(r=>r.text())
+        .then(t=>c.replace(t));
         return c;
     });
 }

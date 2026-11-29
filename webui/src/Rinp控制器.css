@@ -1,5 +1,5 @@
 
-label{
+label.小标题{
     display: block;
     font-size: 14px;
     font-weight: 650;
@@ -8,6 +8,7 @@ label{
         margin-top: 12px;
     }
 }
+
 
 
 .输入flex{
@@ -51,4 +52,11 @@ input,textarea,.输入flex,.其他操作按钮容器{
     display: flex;
     flex-wrap: wrap;
     gap: 4px;
+}
+
+
+div.剪切板操作{
+    label{
+        user-select: none;
+    }
 }

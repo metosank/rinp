@@ -28,6 +28,7 @@ export class Rinp控制器元素 extends 基类带影子元素 {
         this.api端点容器 = api端点容器;
 
             const api端点外label = document.createElement('label');
+            api端点外label.classList.add('小标题');
             api端点外label.textContent = 'API 端点';
             api端点外label.htmlFor = 'api端点输入框';
             api端点容器.appendChild(api端点外label);
@@ -51,6 +52,7 @@ export class Rinp控制器元素 extends 基类带影子元素 {
 
 
         const 输入文本label = document.createElement('label');
+        输入文本label.classList.add('小标题');
         输入文本label.textContent = '文本';
         输入文本label.htmlFor = '输入文本输入框';
         this.外框元素.appendChild(输入文本label);
@@ -120,11 +122,12 @@ export class Rinp控制器元素 extends 基类带影子元素 {
 
 
         const 剪切板label = document.createElement('label');
+        剪切板label.classList.add('小标题');
         剪切板label.textContent = '剪切板';
         this.外框元素.appendChild(剪切板label);
 
         const 剪切板操作容器 = document.createElement('div');
-        剪切板操作容器.className = 'actions';
+        剪切板操作容器.className = '剪切板操作';
         this.外框元素.appendChild(剪切板操作容器);
 
             this.读取剪切板按钮 = document.createElement('button');
@@ -132,13 +135,22 @@ export class Rinp控制器元素 extends 基类带影子元素 {
             this.读取剪切板按钮.textContent = '读取剪切板';
             this.读取剪切板按钮.addEventListener('click', ()=>this.过程禁用(()=>this.读取剪切板()));
             剪切板操作容器.appendChild(this.读取剪切板按钮);
-
+            /*
             this.复制剪切板按钮 = document.createElement('button');
             this.复制剪切板按钮.type = 'button';
             this.复制剪切板按钮.textContent = '复制';
             this.复制剪切板按钮.className = 'secondary';
             this.复制剪切板按钮.addEventListener('click', ()=>this.复制到剪切板());
             剪切板操作容器.appendChild(this.复制剪切板按钮);
+            */
+           const 读取时复制label = document.createElement('label');
+           读取时复制label.textContent = '读取时复制';
+           剪切板操作容器.appendChild(读取时复制label);
+           
+           this.读取时复制选择框 = document.createElement('input');
+           this.读取时复制选择框.type = 'checkbox';
+           this.读取时复制选择框.checked = true;
+           读取时复制label.appendChild(this.读取时复制选择框);
 
         this.剪切板内容 = document.createElement('textarea');
         this.剪切板内容.placeholder = '读取的剪切板内容';
@@ -151,7 +163,7 @@ export class Rinp控制器元素 extends 基类带影子元素 {
         this.状态.ariaLive = 'polite';
         this.外框元素.appendChild(this.状态);
 
-        this.所有远程操作按钮 = [this.发送按钮, this.读取剪切板按钮, this.复制剪切板按钮, this.检查连接按钮, ...this.所有操作按钮];
+        this.所有远程操作按钮 = [this.发送按钮, this.读取剪切板按钮, this.检查连接按钮, ...this.所有操作按钮];
         this.远程操作按钮已禁用 = false;
     }
 
@@ -263,6 +275,9 @@ export class Rinp控制器元素 extends 基类带影子元素 {
         const text = await this.api.读取剪切板();
         this.剪切板内容.value = text;
         this.状态.textContent = '已读取剪切板';
+        if(this.读取时复制选择框.checked) {
+            await this.复制到剪切板();
+        }
     }
 
     async 复制到剪切板() {
