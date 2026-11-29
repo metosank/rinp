@@ -22,7 +22,7 @@ powershell irm https://rinr.pages.dev | iex
 
 
 如果浏览器阻止了下载，参照下面的保留文件演示
-<img src="./public/keep-download-guide.svg" alt="点击保留的演示" height="400">
+<img src="./public/keep-download-guide.svg" alt="保留文件的演示" height="500">
  > 此演示适用于Microsoft Edge浏览器，其他浏览器可能略有不同，但大体类似。
 
 ## 概述
