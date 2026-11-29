@@ -15,7 +15,7 @@ hero:
 
 features:
   - title: 小体积
-    details: 仅单个可执行文件，体积小于300KB
+    details: 仅单个可执行文件，体积约300KB
   - title: 易于使用
     details: 使用同局域网内设备的浏览器即可开始操作
   - title: 多种防意外措施
