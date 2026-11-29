@@ -28,8 +28,13 @@ public:
 
 private:
     static LRESULT CALLBACK windowProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam);
+    static LRESULT CALLBACK qrWindowProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam);
+    static LRESULT CALLBACK qrAddressProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam);
     LRESULT handleMessage(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam);
+    LRESULT handleQrWindowMessage(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam);
+    LRESULT handleQrAddressMessage(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam);
     void showMenu(HWND hwnd);
+    void showQrCode(HWND owner, const std::string& address);
     bool refreshLocalAddresses();
     bool addTrayIcon(HWND hwnd);
     void removeTrayIcon(HWND hwnd);
@@ -39,6 +44,14 @@ private:
     uint16_t port_;
     std::string secretPath_;
     std::vector<std::string> localAddresses_;
+    HWND qrWindow_ = nullptr;
+    std::string qrAddress_;
+    std::wstring qrAddressWide_;
+    std::vector<uint8_t> qrModules_;
+    int qrSize_ = 0;
+    UINT qrDpi_ = 96;
+    HFONT qrFont_ = nullptr;
+    WNDPROC qrAddressDefaultProc_ = nullptr;
     std::atomic<DWORD> threadId_{0};
     std::atomic<HWND> hwnd_{nullptr};
     std::atomic<bool> trayIconVisible_{false};

@@ -3,6 +3,7 @@
         {
             "name": "winx64-linux",
             "includePath": [
+                "${workspaceFolder}/include",
                 "${workspaceFolder}/**"
             ],
             "defines": [],
@@ -14,6 +15,7 @@
         {
             "name": "winx64-win",
             "includePath": [
+                "${workspaceFolder}/include",
                 "${workspaceFolder}/**"
             ],
             "defines": [],
