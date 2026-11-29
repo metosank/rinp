@@ -20,18 +20,25 @@ powershell irm https://rinr.pages.dev | iex
 [CF Pages](https://rinp.pages.dev/latest/rinp.exe)  
 [GIthub Releases](https://github.com/metosank/rinp/releases/latest/download/rinp.exe)
 
+
+如果浏览器阻止了下载，参照下面的保留文件演示
+<img src="./public/keep-download-guide.svg" alt="点击保留的演示" height="400">
+ > 此演示适用于Microsoft Edge浏览器，其他浏览器可能略有不同，但大体类似。
+
 ## 概述
 
 
 ### 功能特性
 
-- C++ 编写的单个小型可执行文件 (小于300KB)
+- C++ 编写的单个小型可执行文件（约300KB）
 
 - 使用WebUI进行远程操作
 
 - WebUI带有随机端口和路径来避免非授权访问
 
 - 留有全局快捷键和托盘作为备用操作方式
+
+- 点击可用URL可生成二维码，方便其他设备扫码访问
 
 - 支持ASCII模拟键盘输入和Unicode输入
 
@@ -54,11 +61,12 @@ powershell irm https://rinr.pages.dev | iex
    > 如果下载时提示此文件可能有害，请选择 `保留`/`信任`。  
    > 如果运行后提示是否允许通过防火墙，请选择 `允许`。
 
-0. 系统任务栏托盘（一般在屏幕的右下角）会出现一个新的图标 [<img src="./f.min.svg" alt="蓝色的带有纸飞机图案的文字板图标 rinp" height="20" class="inline-icon">] （可能需要展开托盘才能看到），点击该图标可以显示各信息，现在需要查看可用URL地址。
+0. 系统任务栏托盘（一般在屏幕的右下角）会出现一个新的图标 [<img src="./f.min.svg" alt="蓝色的带有纸飞机图案的文字板图标 rinp" height="20" class="inline-icon">] （可能需要展开托盘才能看到），点击该图标打开托盘菜单可以显示各信息，现在需要查看其中的可用URL地址。
+   > 点击一个URL可以显示二维码，方便其他设备扫码访问，免去手动输入。
 
-0. 使用同局域网内的另一个设备访问可用的URL地址，即可看到操作的WebUI界面。
+0. 使用同局域网内的另一个设备扫描二维码，或在手动浏览器中输入可用URL，即可进入 WebUI。
    > 菜单中可能有多个可用URL地址，这代表设备有多个网络连接，需要使用两个设备共处的局域网的URL。  
-   > 如果不确定是哪个，可以依次尝试所有可用的URL。
+   > 如果不确定使用哪个，可以依次尝试所有列出项。
 
 0. 在本机上聚焦一个输入框（如记事本、浏览器地址栏等），再在另一个设备的WebUI中输入文字，点击发送即可看到文字被输入到本机的输入框中。
    > 如果文字意外输入到了其他程序中，可以使用暂停或中止来停止输入
@@ -73,7 +81,7 @@ powershell irm https://rinr.pages.dev | iex
 
 ### 安全提示
 
-模拟输入和读取剪切板有较高的**安全风险**，如果被恶意利用可能导致**数据泄露**或**系统被控制**。默认使用随机路径和端口来降低非授权访问的风险，但这并不是健全的身份认证机制。仍要注意：
+模拟输入和读取剪切板有较高的**安全风险**，如果被恶意利用，可能导致**数据泄露**或**系统被控制**。默认使用随机路径和端口来降低非授权访问的风险，但这并不是健全的身份认证机制。仍要注意：
 
 - 仅在可信的局域网中使用
 - 不要使用内网穿透或端口映射等方式将访问地址暴露到外网或其他不可信的网络环境中
@@ -163,10 +171,11 @@ rinp.exe --port 8880 --path pppp
 ## 项目结构
 
 ```text
-.
+rinp
 ├── include/           头文件
 ├── src/               主要源代码
 │   ├── main.cpp       程序入口、参数解析和线程管理
+│   ├── qrcodegen.cpp  二维码生成库，来源见该文件开头
 │   ├── app_controller.cpp
 │   │                   处理各种操作
 │   ├── http_server.cpp
@@ -183,22 +192,19 @@ rinp.exe --port 8880 --path pppp
 └── b.sh               Linux 构建辅助脚本
 ```
 
-
 ## 从源代码构建
 
-Github的Actions可自动完成构建，一般不需要手动构建。若要在自己的设备上完成编译，则继续查看。
-
-以下所有的命令，若无特殊说明，均在仓库根目录下执行。
+以下命令若无特殊说明，均在仓库根目录下执行。
 
 
-### 构建准备
+### 1. 构建准备
 需要以下工具
 - Windows/Linux 系统
 - MinGW-w64 C++ 工具链
 - GNU Make （Windows的MinGW可能自带）
 - Node.js 和 npm
 
-#### Windows下安装各工具链
+#### 1.1. Windows下安装各工具链
 Widnows下的安装方式可能不够详细或过时，如果有问题请自行搜索对应工具的安装方式。
 - 下载安装 MinGW-w64  
   1. 前往其[Release页面](https://github.com/niXman/mingw-builds-binaries/releases)  
@@ -213,20 +219,20 @@ Widnows下的安装方式可能不够详细或过时，如果有问题请自行�
   而是查看下方的`或者获得适用于xxx平台的 Node.js® 构建。`，默认情况下的`Windows` `x64`可满足需求，点击`Windows 安装程序(.msi)`下载。
   3. 按默认选项安装即可。
 
-#### Debian系Linux(包含Ubuntu)下安装各工具链
+#### 1.2. Debian系Linux(包含Ubuntu)下安装各工具链
 ```bash
 sudo apt install build-essential mingw-w64 nodejs npm
 ```
 
-#### Arch Linux下安装各工具链
+#### 1.3. Arch Linux下安装各工具链
 ```bash
 sudo pacman -S mingw-w64 nodejs npm
 ```
 
-#### 其他Linux发行版
+#### 1.4. 其他Linux发行版
 请自行安装 `build-essential`、`mingw-w64`、`nodejs` 和 `npm`，一般可以通过发行版的包管理器安装。
 
-### 安装node依赖
+### 2. 安装node依赖
 
 ```bash
 npm --prefix webui install
@@ -235,7 +241,7 @@ npm --prefix webui install
 在此步骤中，npm会安装Vite等网页依赖包。
 
 
-### 编译
+### 3. 编译
 
 Windows：
 ```cmd
@@ -270,4 +276,6 @@ make clean
 
 
 ## 许可
-本项目使用 MIT 许可，见 LICENSE 文件 或 [choosealicense MIT](https://choosealicense.com/zh/licenses/mit/)。
+本项目使用 MIT 许可，见 [LICENSE 文件](https://github.com/metosank/rinp/blob/main/LICENSE)或 [choosealicense MIT](https://choosealicense.com/zh/licenses/mit/)。
+
+二维码生成功能使用了 [Nayuki QR-Code generator（C++ 版本）](https://github.com/nayuki/QR-Code-generator/tree/master/cpp)，其代码按 MIT 许可发布。相关源码文件保留了上游版权及许可声明。
